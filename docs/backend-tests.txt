@@ -1,0 +1,86 @@
+
+> unnexa-career-intelligence@3.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: five fixture inputs pass validation; unknown fields stripped
+ok 1 - five fixture inputs pass validation; unknown fields stripped
+  ---
+  duration_ms: 1.520274
+  type: 'test'
+  ...
+# Subtest: reject unsupported action
+ok 2 - reject unsupported action
+  ---
+  duration_ms: 0.317761
+  type: 'test'
+  ...
+# Subtest: reject empty payload
+ok 3 - reject empty payload
+  ---
+  duration_ms: 1.194571
+  type: 'test'
+  ...
+# Subtest: reject oversized fields
+ok 4 - reject oversized fields
+  ---
+  duration_ms: 0.159907
+  type: 'test'
+  ...
+# Subtest: rubric sum calculated on server
+ok 5 - rubric sum calculated on server
+  ---
+  duration_ms: 0.712707
+  type: 'test'
+  ...
+# Subtest: rubric range enforced
+ok 6 - rubric range enforced
+  ---
+  duration_ms: 0.221678
+  type: 'test'
+  ...
+# Subtest: reject fabricated source excerpts
+ok 7 - reject fabricated source excerpts
+  ---
+  duration_ms: 0.26999
+  type: 'test'
+  ...
+# Subtest: reject invalid output types
+ok 8 - reject invalid output types
+  ---
+  duration_ms: 0.140598
+  type: 'test'
+  ...
+# Subtest: all nine actions have schema
+ok 9 - all nine actions have schema
+  ---
+  duration_ms: 0.263781
+  type: 'test'
+  ...
+# Subtest: Gemini transport uses key header, structured schema, system prompt (mock)
+ok 10 - Gemini transport uses key header, structured schema, system prompt (mock)
+  ---
+  duration_ms: 1.42966
+  type: 'test'
+  ...
+# Subtest: method and content type enforcement
+ok 11 - method and content type enforcement
+  ---
+  duration_ms: 0.34416
+  type: 'test'
+  ...
+# Subtest: malformed JSON returns 400
+ok 12 - malformed JSON returns 400
+  ---
+  duration_ms: 0.415706
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.639395

@@ -1,0 +1,5 @@
+// Local development server: no external dependencies. Node 22+.
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+if(fs.existsSync('.env'))process.loadEnvFile('.env');
+const handler=require('./api/analyze');
+http.createServer(async(req,res)=>{res.status=code=>{res.statusCode=code;return res};res.json=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};if(req.url==='/api/analyze'){let body='',length=0;try{for await(const chunk of req){length+=chunk.length;if(length>65000){res.status(413).json({error:'Request too large.'});return;}body+=chunk;}req.body=body;await handler(req,res);}catch{if(!res.headersSent)res.status(500).json({error:'Request failed.'});}return;}if(req.method==='GET'&&(req.url==='/'||req.url==='/index.html')){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(__dirname,'index.html')));return;}res.status(404).json({error:'Not found'});}).listen(Number(process.env.PORT||3000),'127.0.0.1',()=>console.log('UNNEXA: http://127.0.0.1:'+ (process.env.PORT||3000)));

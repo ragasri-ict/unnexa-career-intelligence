@@ -1,0 +1,20 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const handler=require('../api/analyze');
+const {validate,normalize,schemas,analyze}=handler;
+const cases=require('./fixtures.json');
+const data=cases[0];
+const input=validate({action:'resume',payload:data});
+const valid=()=>({summary:'Some evidence of fit',score_breakdown:{required_skills:20,relevant_experience:5,demonstrated_projects:15,education_and_other_requirements:10},matched_requirements:[{requirement:'Java',resume_evidence:'Java',job_evidence:'Java'}],missing_requirements:[{requirement:'Spring Boot',job_evidence:'Spring Boot',status:'not evidenced',next_step:'Learn Spring Boot'}],eligibility_concerns:[],resume_improvements:[{original:'Built a Java and MySQL CRUD student management application.',revised:'Built a Java CRUD app backed by MySQL.',reason:'Clearer'}],priority_actions:['Build a REST API']});
+test('five fixture inputs pass validation; unknown fields stripped',()=>{for(const c of cases){const i=validate({action:'resume',payload:c});assert.deepEqual(Object.keys(i.payload),['resume','jobDesc']);}});
+test('reject unsupported action',()=>assert.throws(()=>validate({action:'__proto__',payload:{}})));
+test('reject empty payload',()=>assert.throws(()=>validate({action:'resume',payload:{}})));
+test('reject oversized fields',()=>assert.throws(()=>validate({action:'resume',payload:{resume:'x'.repeat(30001),jobDesc:data.jobDesc}})));
+test('rubric sum calculated on server',()=>assert.equal(normalize(valid(),'resume',input.spec,input.payload).ats_score,50));
+test('rubric range enforced',()=>{let r=valid();r.score_breakdown.required_skills=41;assert.throws(()=>normalize(r,'resume',input.spec,input.payload));});
+test('reject fabricated source excerpts',()=>{let r=valid();r.matched_requirements[0].resume_evidence='AWS';assert.throws(()=>normalize(r,'resume',input.spec,input.payload));});
+test('reject invalid output types',()=>{let r=valid();r.priority_actions='study';assert.throws(()=>normalize(r,'resume',input.spec,input.payload));});
+test('all nine actions have schema',()=>assert.equal(Object.keys(schemas).length,9));
+test('Gemini transport uses key header, structured schema, system prompt (mock)',async()=>{const original=global.fetch;const prior=process.env.GEMINI_API_KEY;const provider=process.env.AI_PROVIDER;process.env.GEMINI_API_KEY='mock-key';process.env.AI_PROVIDER='gemini';try{global.fetch=async(url,options)=>{assert.match(url,/generativelanguage\.googleapis\.com/);assert.equal(options.headers['x-goog-api-key'],'mock-key');const b=JSON.parse(options.body);assert.equal(b.generationConfig.responseMimeType,'application/json');assert.ok(b.generationConfig.responseJsonSchema);assert.match(b.systemInstruction.parts[0].text,/Few-shot/);return{ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(valid())}]}}]})};};const r=await analyze(input);assert.equal(r.ats_score,50);assert.equal(r.analysis_metadata.provider,'gemini');}finally{global.fetch=original;if(prior===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=prior;if(provider===undefined)delete process.env.AI_PROVIDER;else process.env.AI_PROVIDER=provider;}});
+function res(){return{code:200,setHeader(){},status(n){this.code=n;return this},json(v){this.body=v;return this}}}
+test('method and content type enforcement',async()=>{let r=res();await handler({method:'GET'},r);assert.equal(r.code,405);r=res();await handler({method:'POST',headers:{}},r);assert.equal(r.code,415);});
+test('malformed JSON returns 400',async()=>{const r=res();await handler({method:'POST',headers:{'content-type':'application/json'},body:'{'},r);assert.equal(r.code,400);});

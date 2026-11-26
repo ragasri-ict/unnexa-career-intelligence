@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "tests": [
+    "Desktop overview loads",
+    "Local keyword analysis renders",
+    "Resume version comparison renders",
+    "Profile stored",
+    "Tracker persists job",
+    "Saved report displayed",
+    "Saved report dialog works",
+    "Theme toggles",
+    "Mock API resume result rendered",
+    "Mock interview question selection and evaluation",
+    "Mock no-key error displayed",
+    "No uncaught JS errors",
+    "Mobile overview fits viewport",
+    "Mobile menu navigation",
+    "Mobile resume fits viewport"
+  ],
+  "note": "Browser run used injected mock storage/history/fetch because navigation blocked; all AI responses mocked; PDF CDN and live AI not tested."
+}
